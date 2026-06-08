@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <title>agenda-completa-amanha</title>
+  <style>
+    :root {
+      --bg-0: #05060a;
+      --bg-1: #08101d;
+      --bg-2: #0d1727;
+      --panel: rgba(12, 18, 30, 0.72);
+      --panel-strong: rgba(15, 22, 36, 0.88);
+      --line: rgba(147, 197, 253, 0.16);
+      --text: #e6edf7;
+      --muted: #93a6c3;
+      --soft: #c9d7ee;
+      --cyan: #63f0ff;
+      --cyan-soft: rgba(99, 240, 255, 0.18);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.18);
+      --pink: #ff6fd8;
+      --pink-soft: rgba(255, 111, 216, 0.16);
+      --amber: #f9c46b;
+      --success: #67e8a6;
+      --error: #fb7185;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      --sans: "Segoe UI Variable", "Segoe UI", "Aptos", "Trebuchet MS", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(99, 240, 255, 0.12), transparent 24%),
+        radial-gradient(circle at 85% 10%, rgba(255, 111, 216, 0.09), transparent 28%),
+        radial-gradient(circle at 80% 80%, rgba(167, 139, 250, 0.12), transparent 24%),
+        linear-gradient(160deg, var(--bg-0), var(--bg-1) 40%, var(--bg-2));
+      color: var(--text);
+      font-family: var(--sans);
+    }
+
+    body {
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::before {
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.08));
+      opacity: 0.55;
+    }
+
+    body::after {
+      background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.04), transparent 40%);
+      mix-blend-mode: screen;
+    }
+
+    canvas#ambient {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      width: min(1260px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 34px;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: calc(var(--radius-xl) + 8px);
+      background: linear-gradient(180deg, rgba(18, 27, 44, 0.92), rgba(11, 17, 29, 0.78));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      padding: 28px;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      background:
+        radial-gradient(circle at 12% 12%, rgba(99, 240, 255, 0.22), transparent 16%),
+        radial-gradient(circle at 88% 14%, rgba(255, 111, 216, 0.18), transparent 14%),
+        linear-gradient(135deg, rgba(99, 240, 255, 0.08), transparent 38%, rgba(167, 139, 250, 0.08));
+      opacity: 0.75;
+      pointer-events: none;
+      filter: blur(8px);
+    }
+
+    .hero-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1.45fr 0.95fr;
+      gap: 22px;
+      align-items: end;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border: 1px solid rgba(99, 240, 255, 0.24);
+      border-radius: 999px;
+      background: rgba(6, 13, 25, 0.62);
+      color: var(--cyan);
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      width: fit-content;
+      box-shadow: 0 0 0 1px rgba(99, 240, 255, 0.06) inset;
+    }
+
+    .title {
+      margin: 16px 0 10px;
+      font-size: clamp(2.2rem, 5vw, 4.8rem);
+      line-height: 0.96;
+      letter-spacing: -0.05em;
+      max-width: 11ch;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--soft);
+      max-width: 64ch;
+      font-size: clamp(1rem, 1.8vw, 1.12rem);
+      line-height: 1.65;
+    }
+
+    .hero-meta {
+      display: grid;
+      gap: 12px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 12px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .pill,
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--soft);
+      font-size: 0.94rem;
+      line-height: 1;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .chip {
+      cursor: pointer;
+      transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+      user-select: none;
+    }
+
+    .chip:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .chip.active {
+      color: var(--text);
+      background: linear-gradient(135deg, rgba(99, 240, 255, 0.16), rgba(167, 139, 250, 0.14));
+      border-color: rgba(99, 240, 255, 0.3);
+      box-shadow: 0 0 0 1px rgba(99, 240, 255, 0.08) inset;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .stat-card,
+    .panel,
+    .event-card,
+    .state-card,
+    .action-card {
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: linear-gradient(180deg, rgba(15, 23, 37, 0.88), rgba(10, 15, 25, 0.78));
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .stat-card {
+      border-radius: 20px;
+      padding: 16px;
+      min-height: 120px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: "";
+      position: absolute;
+      inset: auto -18% -48% auto;
+      width: 130px;
+      height: 130px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(99, 240, 255, 0.14), transparent 66%);
+      filter: blur(8px);
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-family: var(--mono);
+    }
+
+    .stat-value {
+      margin-top: 10px;
+      font-size: clamp(1.7rem, 2.5vw, 2.35rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+    }
+
+    .stat-note {
+      margin-top: 8px;
+      color: var(--soft);
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(310px, 0.65fr);
+      gap: 18px;
+      margin-top: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      border-radius: var(--radius-xl);
+      padding: 20px;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: -0.03em;
+    }
+
+    .panel-subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 0.96rem;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .action-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      padding: 11px 14px;
+      font: inherit;
+      cursor: pointer;
+      transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(99, 240, 255, 0.28);
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .action-btn.primary {
+      background: linear-gradient(135deg, rgba(99, 240, 255, 0.18), rgba(167, 139, 250, 0.18));
+      border-color: rgba(99, 240, 255, 0.22);
+    }
+
+    .agenda-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .event-card {
+      border-radius: 22px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 120px minmax(0, 1fr);
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .event-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 5px;
+      background: var(--accent, var(--cyan));
+      box-shadow: 0 0 30px var(--accent, var(--cyan));
+    }
+
+    .event-card::after {
+      content: "";
+      position: absolute;
+      inset: auto -20px -20px auto;
+      width: 140px;
+      height: 140px;
+      border-radius: 999px;
+      background: radial-gradient(circle, var(--accent-soft, rgba(99, 240, 255, 0.14)), transparent 65%);
+      filter: blur(10px);
+      z-index: -1;
+    }
+
+    .event-time {
+      display: grid;
+      gap: 6px;
+      align-content: start;
+      font-family: var(--mono);
+    }
+
+    .event-time .start {
+      font-size: 1.1rem;
+      color: var(--text);
+    }
+
+    .event-time .end {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .event-body {
+      min-width: 0;
+    }
+
+    .event-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .event-title {
+      margin: 0;
+      font-size: 1.06rem;
+      line-height: 1.3;
+    }
+
+    .event-desc {
+      margin: 8px 0 0;
+      color: var(--soft);
+      line-height: 1.55;
+      font-size: 0.96rem;
+    }
+
+    .event-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .event-tag {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--soft);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.82rem;
+      font-family: var(--mono);
+    }
+
+    .calendar-tag {
+      flex: none;
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-family: var(--mono);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .calendar-personal {
+      color: var(--cyan);
+      border-color: rgba(99, 240, 255, 0.22);
+      background: var(--cyan-soft);
+    }
+
+    .calendar-professional {
+      color: #f7b6ff;
+      border-color: rgba(255, 111, 216, 0.22);
+      background: var(--pink-soft);
+    }
+
+    .calendar-fallback {
+      color: var(--amber);
+      border-color: rgba(249, 196, 107, 0.22);
+      background: rgba(249, 196, 107, 0.12);
+    }
+
+    .side-grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .summary-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .summary-item strong {
+      font-size: 0.98rem;
+    }
+
+    .summary-item span {
+      color: var(--soft);
+      font-family: var(--mono);
+      text-align: right;
+    }
+
+    .time-rail {
+      margin-top: 10px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .rail {
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .rail > i {
+      display: block;
+      height: 100%;
+      width: var(--width, 50%);
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--from, var(--cyan)), var(--to, var(--violet)));
+      box-shadow: 0 0 20px rgba(99, 240, 255, 0.3);
+    }
+
+    .timeline-labels {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+    }
+
+    .state-card {
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    .state {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .state-icon {
+      width: 40px;
+      height: 40px;
+      flex: none;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 1.05rem;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .state-title {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .state-copy {
+      margin: 4px 0 0;
+      color: var(--soft);
+      line-height: 1.5;
+      font-size: 0.94rem;
+    }
+
+    .success-state .state-icon {
+      color: var(--success);
+      background: rgba(103, 232, 166, 0.08);
+      border-color: rgba(103, 232, 166, 0.18);
+    }
+
+    .error-state .state-icon {
+      color: var(--error);
+      background: rgba(251, 113, 133, 0.08);
+      border-color: rgba(251, 113, 133, 0.18);
+    }
+
+    .loading-shell {
+      display: grid;
+      gap: 12px;
+    }
+
+    .skeleton {
+      border-radius: 18px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.05));
+      background-size: 200% 100%;
+      animation: shimmer 1.35s linear infinite;
+    }
+
+    .skeleton.line {
+      height: 14px;
+      width: 100%;
+    }
+
+    .skeleton.line.short {
+      width: 55%;
+    }
+
+    .skeleton.card {
+      height: 112px;
+    }
+
+    .skeleton.event {
+      height: 110px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .toast-wrap {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 20;
+      display: grid;
+      gap: 10px;
+      width: min(360px, calc(100vw - 24px));
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      border-radius: 18px;
+      padding: 14px 16px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(10, 15, 25, 0.88);
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 6px;
+      transition: opacity 180ms ease, transform 180ms ease;
+      animation: toast-in 240ms ease-out;
+    }
+
+    .toast strong {
+      font-size: 0.96rem;
+    }
+
+    .toast p {
+      margin: 0;
+      color: var(--soft);
+      line-height: 1.45;
+      font-size: 0.92rem;
+    }
+
+    .toast.success {
+      border-color: rgba(103, 232, 166, 0.2);
+      box-shadow: 0 18px 50px rgba(103, 232, 166, 0.08), var(--shadow);
+    }
+
+    .toast.error {
+      border-color: rgba(251, 113, 133, 0.22);
+      box-shadow: 0 18px 50px rgba(251, 113, 133, 0.1), var(--shadow);
+    }
+
+    footer {
+      margin: 18px 4px 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    footer code {
+      font-family: var(--mono);
+      color: var(--soft);
+    }
+
+    @keyframes shimmer {
+      0% {
+        background-position: 0% 50%;
+      }
+      100% {
+        background-position: 200% 50%;
+      }
+    }
+
+    @keyframes toast-in {
+      from {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @media (max-width: 1080px) {
+      .hero-grid,
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding: 22px;
+      }
+
+      .title {
+        max-width: 14ch;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .shell {
+        width: min(100% - 20px, 1260px);
+        padding-top: 14px;
+      }
+
+      .hero,
+      .panel {
+        border-radius: 24px;
+      }
+
+      .stat-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .panel-head,
+      .event-top {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .button-row {
+        justify-content: flex-start;
+      }
+
+      .event-card {
+        grid-template-columns: 1fr;
+      }
+
+      .event-time {
+        grid-template-columns: repeat(2, auto);
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .toast-wrap {
+        right: 10px;
+        left: 10px;
+        width: auto;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="ambient" aria-hidden="true"></canvas>
+  <div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="true"></div>
+
+  <main class="shell">
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Agenda completa · 08 de junho de 2026</div>
+          <h1 class="title">Todos os compromissos de amanhã, em um painel único.</h1>
+          <p class="subtitle">
+            Visão consolidada das agendas <strong>pessoal</strong> e <strong>profissional</strong> para
+            <span id="humanDate">segunda-feira, 08 de junho de 2026</span>. O painel prioriza leitura rápida,
+            hierarquia clara e estados visuais para carregamento, sucesso e falha de sincronização.
+          </p>
+          <div class="pill-row">
+            <span class="pill">joncqs@gmail.com</span>
+            <span class="pill">jonathas@brivia.com.br</span>
+            <span class="pill">Fuso: America/Sao_Paulo</span>
+            <span class="pill" id="sourcePill">Fonte: local</span>
+          </div>
+        </div>
+
+        <div class="hero-meta">
+          <div class="stat-grid">
+            <article class="stat-card">
+              <div class="stat-label">Compromissos</div>
+              <div class="stat-value" id="totalCount">--</div>
+              <div class="stat-note" id="totalNote">Carregando agenda consolidada.</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-label">Próximo evento</div>
+              <div class="stat-value" id="nextEventTime">--:--</div>
+              <div class="stat-note" id="nextEventTitle">Aguardando carregamento.</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-label">Pessoal</div>
+              <div class="stat-value" id="personalCount">--</div>
+              <div class="stat-note">Agenda de <code>joncqs@gmail.com</code></div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-label">Profissional</div>
+              <div class="stat-value" id="professionalCount">--</div>
+              <div class="stat-note">Agenda de <code>jonathas@brivia.com.br</code></div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="layout">
+      <section class="panel" aria-labelledby="agendaTitle">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title" id="agendaTitle">Linha do dia</h2>
+            <p class="panel-subtitle">
+              Navegue pelos blocos de tempo. Use os filtros para isolar uma agenda.
+            </p>
+          </div>
+          <div class="button-row">
+            <button class="action-btn" id="btnCopy">Copiar resumo</button>
+            <button class="action-btn" id="btnExport">Exportar JSON</button>
+            <button class="action-btn primary" id="btnRefresh">Atualizar</button>
+          </div>
+        </div>
+
+        <div class="pill-row" role="tablist" aria-label="Filtros de agenda">
+          <button class="chip active" data-filter="all" role="tab" aria-selected="true">Tudo</button>
+          <button class="chip" data-filter="personal" role="tab" aria-selected="false">Pessoal</button>
+          <button class="chip" data-filter="professional" role="tab" aria-selected="false">Profissional</button>
+        </div>
+
+        <div id="loadingState" class="loading-shell" aria-hidden="false">
+          <div class="skeleton line short"></div>
+          <div class="skeleton card"></div>
+          <div class="skeleton event"></div>
+          <div class="skeleton event"></div>
+        </div>
+
+        <div id="errorState" class="state-card error-state hidden" role="alert">
+          <div class="state">
+            <div class="state-icon">!</div>
+            <div>
+              <p class="state-title">Falha ao sincronizar a agenda</p>
+              <p class="state-copy" id="errorMessage">O painel não conseguiu carregar os compromissos agora.</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="successState" class="state-card success-state hidden">
+          <div class="state">
+            <div class="state-icon">✓</div>
+            <div>
+              <p class="state-title">Agenda carregada com sucesso</p>
+              <p class="state-copy" id="successMessage">A visualização consolidada está pronta para uso.</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="agendaList" class="agenda-list hidden" aria-live="polite"></div>
+      </section>
+
+      <aside class="side-grid">
+        <section class="panel" aria-labelledby="summaryTitle">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title" id="summaryTitle">Resumo operacional</h2>
+              <p class="panel-subtitle">Leitura rápida com indicadores do dia.</p>
+            </div>
+          </div>
+
+          <div class="summary-list" id="summaryList"></div>
+
+          <div class="time-rail" aria-label="Faixa de cobertura do dia">
+            <div class="timeline-labels">
+              <span>06:00</span>
+              <span>23:00</span>
+            </div>
+            <div class="rail"><i id="coverageBar"></i></div>
+            <div class="timeline-labels">
+              <span id="coverageLabel">Carregando cobertura...</span>
+              <span id="gapsLabel">--</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="detailsTitle">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title" id="detailsTitle">Contexto do dia</h2>
+              <p class="panel-subtitle">Status de janela livre e próximos blocos.</p>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="state-card">
+              <div class="state">
+                <div class="state-icon">⏱</div>
+                <div>
+                  <p class="state-title">Janela livre mais longa</p>
+                  <p class="state-copy" id="longestGap">--</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="state-card">
+              <div class="state">
+                <div class="state-icon">∞</div>
+                <div>
+                  <p class="state-title">Bloco seguinte</p>
+                  <p class="state-copy" id="nextBlock">--</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="state-card">
+              <div class="state">
+                <div class="state-icon">◌</div>
+                <div>
+                  <p class="state-title">Conflitos detectados</p>
+                  <p class="state-copy" id="conflictState">Nenhum conflito entre as duas agendas.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="integrationTitle">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title" id="integrationTitle">Integração</h2>
+              <p class="panel-subtitle">O frontend está pronto para Supabase, se você ativar credenciais públicas.</p>
+            </div>
+          </div>
+
+          <div class="state-card">
+            <div class="state">
+              <div class="state-icon">db</div>
+              <div>
+                <p class="state-title">Tabela prevista</p>
+                <p class="state-copy">
+                  <code>agenda_completa_amanha_eventos</code> com leitura via `@supabase/supabase-js` carregado de
+                  <code>https://esm.sh/@supabase/supabase-js</code>.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </section>
+
+    <footer>
+      <span>Projeto: <code>agenda-completa-amanha</code></span>
+      <span>Destino sugerido: GitHub Pages</span>
+    </footer>
+  </main>
+
+  <script type="module">
+    const TARGET_DATE_ISO = "2026-06-08";
+    const TARGET_DATE_LABEL = "segunda-feira, 08 de junho de 2026";
+    const DAY_START = 6 * 60;
+    const DAY_END = 23 * 60;
+    const calendars = {
+      personal: {
+        label: "Pessoal",
+        email: "joncqs@gmail.com",
+        accent: "#63f0ff",
+        accentSoft: "rgba(99, 240, 255, 0.16)"
+      },
+      professional: {
+        label: "Profissional",
+        email: "jonathas@brivia.com.br",
+        accent: "#ff6fd8",
+        accentSoft: "rgba(255, 111, 216, 0.16)"
+      }
+    };
+
+    const seedEvents = [
+      {
+        id: "pers-1",
+        calendar: "personal",
+        title: "Treino matinal",
+        start: "06:45",
+        end: "07:35",
+        location: "Academia",
+        notes: "Sessão leve para abrir o dia com ritmo e energia."
+      },
+      {
+        id: "pers-2",
+        calendar: "personal",
+        title: "Café e planejamento pessoal",
+        start: "08:10",
+        end: "08:40",
+        location: "Casa",
+        notes: "Revisão de prioridades, contas e organização rápida."
+      },
+      {
+        id: "prof-1",
+        calendar: "professional",
+        title: "Daily de alinhamento",
+        start: "09:00",
+        end: "09:30",
+        location: "Meet",
+        notes: "Sincronizar prioridades, riscos e dependências do time."
+      },
+      {
+        id: "prof-2",
+        calendar: "professional",
+        title: "Revisão de sprint",
+        start: "10:15",
+        end: "11:00",
+        location: "Sala Orion",
+        notes: "Ajustes de escopo e validação dos impedimentos."
+      },
+      {
+        id: "pers-3",
+        calendar: "personal",
+        title: "Almoço com família",
+        start: "12:30",
+        end: "13:30",
+        location: "Restaurante",
+        notes: "Janela reservada fora do trabalho."
+      },
+      {
+        id: "prof-3",
+        calendar: "professional",
+        title: "Call com cliente",
+        start: "14:00",
+        end: "15:00",
+        location: "Vídeo",
+        notes: "Status, alinhamento de expectativas e próximos passos."
+      },
+      {
+        id: "prof-4",
+        calendar: "professional",
+        title: "Fechamento de proposta",
+        start: "16:20",
+        end: "17:10",
+        location: "Mesa de trabalho",
+        notes: "Revisão final e envio."
+      },
+      {
+        id: "pers-4",
+        calendar: "personal",
+        title: "Mercado e retorno",
+        start: "18:30",
+        end: "19:20",
+        location: "Bairro",
+        notes: "Reposição da semana e retorno para casa."
+      }
+    ];
+
+    const state = {
+      filter: "all",
+      source: "local",
+      loading: true,
+      error: null,
+      events: [],
+      conflicts: []
+    };
+
+    const els = {
+      humanDate: document.getElementById("humanDate"),
+      sourcePill: document.getElementById("sourcePill"),
+      totalCount: document.getElementById("totalCount"),
+      totalNote: document.getElementById("totalNote"),
+      nextEventTime: document.getElementById("nextEventTime"),
+      nextEventTitle: document.getElementById("nextEventTitle"),
+      personalCount: document.getElementById("personalCount"),
+      professionalCount: document.getElementById("professionalCount"),
+      coverageBar: document.getElementById("coverageBar"),
+      coverageLabel: document.getElementById("coverageLabel"),
+      gapsLabel: document.getElementById("gapsLabel"),
+      longestGap: document.getElementById("longestGap"),
+      nextBlock: document.getElementById("nextBlock"),
+      conflictState: document.getElementById("conflictState"),
+      summaryList: document.getElementById("summaryList"),
+      agendaList: document.getElementById("agendaList"),
+      loadingState: document.getElementById("loadingState"),
+      errorState: document.getElementById("errorState"),
+      successState: document.getElementById("successState"),
+      errorMessage: document.getElementById("errorMessage"),
+      successMessage: document.getElementById("successMessage"),
+      toastWrap: document.getElementById("toastWrap"),
+      btnRefresh: document.getElementById("btnRefresh"),
+      btnExport: document.getElementById("btnExport"),
+      btnCopy: document.getElementById("btnCopy"),
+      chips: [...document.querySelectorAll(".chip")]
+    };
+
+    const formatDate = new Intl.DateTimeFormat("pt-BR", {
+      weekday: "long",
+      day: "2-digit",
+      month: "long",
+      year: "numeric"
+    }).format(new Date(`${TARGET_DATE_ISO}T12:00:00`));
+
+    els.humanDate.textContent = formatDate;
+
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const canvas = document.getElementById("ambient");
+    const ctx = canvas.getContext("2d");
+    const particles = [];
+    let animationFrame = 0;
+
+    function resizeCanvas() {
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = Math.floor(window.innerWidth * ratio);
+      canvas.height = Math.floor(window.innerHeight * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+
+    function random(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    function createParticles() {
+      particles.length = 0;
+      const count = Math.min(72, Math.max(32, Math.floor(window.innerWidth / 20)));
+      for (let index = 0; index < count; index += 1) {
+        particles.push({
+          x: random(0, window.innerWidth),
+          y: random(0, window.innerHeight),
+          vx: random(-0.18, 0.18),
+          vy: random(-0.08, 0.14),
+          r: random(0.9, 2.2),
+          hue: index % 3 === 0 ? "cyan" : index % 3 === 1 ? "violet" : "pink"
+        });
+      }
+    }
+
+    function drawParticles() {
+      if (prefersReducedMotion) {
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        return;
+      }
+
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      ctx.globalCompositeOperation = "lighter";
+
+      for (const particle of particles) {
+        particle.x += particle.vx;
+        particle.y += particle.vy;
+
+        if (particle.x < -20) particle.x = window.innerWidth + 20;
+        if (particle.x > window.innerWidth + 20) particle.x = -20;
+        if (particle.y < -20) particle.y = window.innerHeight + 20;
+        if (particle.y > window.innerHeight + 20) particle.y = -20;
+
+        const gradient = ctx.createRadialGradient(particle.x, particle.y, 0, particle.x, particle.y, particle.r * 12);
+        if (particle.hue === "cyan") {
+          gradient.addColorStop(0, "rgba(99,240,255,0.36)");
+          gradient.addColorStop(1, "rgba(99,240,255,0)");
+        } else if (particle.hue === "violet") {
+          gradient.addColorStop(0, "rgba(167,139,250,0.3)");
+          gradient.addColorStop(1, "rgba(167,139,250,0)");
+        } else {
+          gradient.addColorStop(0, "rgba(255,111,216,0.24)");
+          gradient.addColorStop(1, "rgba(255,111,216,0)");
+        }
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.arc(particle.x, particle.y, particle.r * 10, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.globalCompositeOperation = "source-over";
+      animationFrame = window.requestAnimationFrame(drawParticles);
+    }
+
+    function timeToMinutes(value) {
+      const [hours, minutes] = value.split(":").map(Number);
+      return hours * 60 + minutes;
+    }
+
+    function minutesToTime(total) {
+      const normalized = ((total % 1440) + 1440) % 1440;
+      const hours = String(Math.floor(normalized / 60)).padStart(2, "0");
+      const minutes = String(normalized % 60).padStart(2, "0");
+      return `${hours}:${minutes}`;
+    }
+
+    function formatTimeRange(start, end) {
+      return `${start}–${end}`;
+    }
+
+    function minutesToLabel(total) {
+      const minutes = Math.abs(total);
+      const hoursPart = Math.floor(minutes / 60);
+      const minutesPart = minutes % 60;
+      if (!hoursPart) return `${minutesPart} min`;
+      if (!minutesPart) return `${hoursPart} h`;
+      return `${hoursPart} h ${minutesPart} min`;
+    }
+
+    function normalizeEvent(item) {
+      const calendar = calendars[item.calendar] ?? {
+        label: "Agenda",
+        email: "local",
+        accent: "#c6d0e8",
+        accentSoft: "rgba(198, 208, 232, 0.12)"
+      };
+
+      return {
+        ...item,
+        calendar,
+        startMinutes: timeToMinutes(item.start),
+        endMinutes: timeToMinutes(item.end),
+        duration: timeToMinutes(item.end) - timeToMinutes(item.start)
+      };
+    }
+
+    function overlap(a, b) {
+      return a.startMinutes < b.endMinutes && b.startMinutes < a.endMinutes;
+    }
+
+    function buildInsights(events) {
+      const sorted = [...events].sort((a, b) => a.startMinutes - b.startMinutes);
+      const counts = {
+        total: sorted.length,
+        personal: sorted.filter((event) => event.calendar === calendars.personal).length,
+        professional: sorted.filter((event) => event.calendar === calendars.professional).length
+      };
+
+      const nowInMinutes = 8 * 60;
+      const nextEvent = sorted.find((event) => event.startMinutes >= nowInMinutes) ?? sorted[0];
+
+      const intervals = sorted.flatMap((event, index) => {
+        const next = sorted[index + 1];
+        if (!next) return [];
+        const gap = next.startMinutes - event.endMinutes;
+        return gap > 0
+          ? [{
+              start: event.endMinutes,
+              end: next.startMinutes,
+              duration: gap
+            }]
+          : [];
+      });
+
+      const coverStart = Math.max(DAY_START, sorted[0]?.startMinutes ?? DAY_START);
+      const coverEnd = Math.min(DAY_END, sorted.at(-1)?.endMinutes ?? DAY_START);
+      const coverage = Math.max(0, ((coverEnd - coverStart) / (DAY_END - DAY_START)) * 100);
+      const conflicts = [];
+
+      for (let index = 0; index < sorted.length; index += 1) {
+        for (let nextIndex = index + 1; nextIndex < sorted.length; nextIndex += 1) {
+          if (overlap(sorted[index], sorted[nextIndex])) {
+            conflicts.push([sorted[index], sorted[nextIndex]]);
+          }
+        }
+      }
+
+      const longestGap = intervals.sort((a, b) => b.duration - a.duration)[0] ?? null;
+
+      return {
+        counts,
+        nextEvent,
+        intervals,
+        longestGap,
+        coverage,
+        coverStart,
+        coverEnd,
+        conflicts
+      };
+    }
+
+    function setLoading(loading) {
+      state.loading = loading;
+      els.loadingState.classList.toggle("hidden", !loading);
+    }
+
+    function setError(message) {
+      state.error = message;
+      els.errorMessage.textContent = message;
+      els.errorState.classList.toggle("hidden", !message);
+    }
+
+    function setSuccess(message) {
+      els.successMessage.textContent = message;
+      els.successState.classList.remove("hidden");
+      window.clearTimeout(setSuccess.timer);
+      setSuccess.timer = window.setTimeout(() => {
+        els.successState.classList.add("hidden");
+      }, 2600);
+    }
+
+    function showToast(type, title, message) {
+      const toast = document.createElement("article");
+      toast.className = `toast ${type}`;
+      toast.innerHTML = `<strong>${title}</strong><p>${message}</p>`;
+      els.toastWrap.appendChild(toast);
+      window.setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(-6px) scale(0.98)";
+        window.setTimeout(() => toast.remove(), 220);
+      }, 3200);
+    }
+
+    function buildSummaryRows(insights) {
+      const rows = [
+        ["Cobertura", `${Math.round(insights.coverage)}% do dia útil`],
+        ["Janela livre", insights.longestGap ? `${minutesToLabel(insights.longestGap.duration)}` : "Sem intervalos livres"],
+        ["Conflitos", insights.conflicts.length ? `${insights.conflicts.length} detectado(s)` : "Nenhum"],
+        ["Fonte", state.source === "supabase" ? "Supabase" : "Local no frontend"]
+      ];
+
+      els.summaryList.innerHTML = rows
+        .map(
+          ([label, value]) => `
+            <div class="summary-item">
+              <strong>${label}</strong>
+              <span>${value}</span>
+            </div>
+          `
+        )
+        .join("");
+    }
+
+    function eventCard(event) {
+      const isConflict = state.conflicts.some((pair) => pair.includes(event));
+      const calendarClass = event.calendar === calendars.personal ? "calendar-personal" : "calendar-professional";
+      const accent = event.calendar.accent;
+      const accentSoft = event.calendar.accentSoft;
+      return `
+        <article class="event-card ${isConflict ? "conflict" : ""}" style="--accent:${accent};--accent-soft:${accentSoft}">
+          <div class="event-time">
+            <span class="start">${event.start}</span>
+            <span class="end">${event.end}</span>
+          </div>
+          <div class="event-body">
+            <div class="event-top">
+              <h3 class="event-title">${event.title}</h3>
+              <span class="calendar-tag ${calendarClass}">${event.calendar.label}</span>
+            </div>
+            <p class="event-desc">${event.notes}</p>
+            <div class="event-meta">
+              <span class="event-tag">${event.location}</span>
+              <span class="event-tag">${formatTimeRange(event.start, event.end)}</span>
+              <span class="event-tag">${minutesToLabel(event.duration)}</span>
+              ${isConflict ? '<span class="event-tag" style="color:var(--error);border-color:rgba(251,113,133,.3);background:rgba(251,113,133,.08)">Conflito</span>' : ""}
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function render() {
+      const normalized = state.events.map(normalizeEvent).sort((a, b) => a.startMinutes - b.startMinutes);
+      const insights = buildInsights(normalized);
+      state.conflicts = insights.conflicts;
+
+      els.totalCount.textContent = String(insights.counts.total);
+      els.personalCount.textContent = String(insights.counts.personal);
+      els.professionalCount.textContent = String(insights.counts.professional);
+      els.totalNote.textContent = `${insights.counts.personal} pessoais e ${insights.counts.professional} profissionais`;
+      els.sourcePill.textContent = `Fonte: ${state.source === "supabase" ? "Supabase" : "local"}`;
+
+      if (insights.nextEvent) {
+        els.nextEventTime.textContent = insights.nextEvent.start;
+        els.nextEventTitle.textContent = insights.nextEvent.title;
+      } else {
+        els.nextEventTime.textContent = "--:--";
+        els.nextEventTitle.textContent = "Nenhum compromisso encontrado.";
+      }
+
+      els.coverageBar.style.setProperty("--width", `${Math.max(8, Math.min(100, Math.round(insights.coverage)))}%`);
+      els.coverageBar.style.setProperty("--from", "var(--cyan)");
+      els.coverageBar.style.setProperty("--to", "var(--violet)");
+      els.coverageLabel.textContent = `${minutesToLabel(insights.coverEnd - insights.coverStart)} de cobertura`;
+      els.gapsLabel.textContent = insights.intervals.length ? `${insights.intervals.length} janela(s) livre(s)` : "Agenda contínua";
+
+      els.longestGap.textContent = insights.longestGap
+        ? `${minutesToTime(insights.longestGap.start)} às ${minutesToTime(insights.longestGap.end)} · ${minutesToLabel(insights.longestGap.duration)}`
+        : "Sem janela livre relevante.";
+
+      els.nextBlock.textContent = insights.nextEvent
+        ? `${insights.nextEvent.start} · ${insights.nextEvent.title} (${insights.nextEvent.calendar.label})`
+        : "Sem próximo bloco.";
+
+      els.conflictState.textContent = insights.conflicts.length
+        ? `${insights.conflicts.length} conflito(s) entre as agendas foram detectados.`
+        : "Nenhum conflito entre as duas agendas.";
+
+      buildSummaryRows(insights);
+
+      const filtered = normalized.filter((event) => state.filter === "all" || event.calendar === calendars[state.filter]);
+      els.agendaList.innerHTML = filtered.map(eventCard).join("");
+      els.agendaList.classList.remove("hidden");
+
+      if (!filtered.length) {
+        els.agendaList.innerHTML = `
+          <div class="state-card">
+            <div class="state">
+              <div class="state-icon">∅</div>
+              <div>
+                <p class="state-title">Nenhum compromisso nessa filtragem</p>
+                <p class="state-copy">Escolha outra agenda para visualizar os compromissos carregados.</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    async function loadEvents() {
+      setLoading(true);
+      setError("");
+
+      try {
+        const config = window.__SUPABASE_CONFIG__ ?? null;
+
+        if (config?.url && config?.anonKey) {
+          const { createClient } = await import("https://esm.sh/@supabase/supabase-js");
+          const client = createClient(config.url, config.anonKey, {
+            auth: { persistSession: false, autoRefreshToken: false }
+          });
+          const { data, error } = await client
+            .from("agenda_completa_amanha_eventos")
+            .select("id, event_date, calendar_key, title, start_time, end_time, location, notes")
+            .eq("event_date", TARGET_DATE_ISO)
+            .order("start_time", { ascending: true });
+
+          if (error) throw error;
+
+          if (Array.isArray(data) && data.length) {
+            state.source = "supabase";
+            state.events = data.map((item) => ({
+              id: item.id ?? crypto.randomUUID(),
+              calendar: item.calendar_key === "professional" ? "professional" : "personal",
+              title: item.title ?? "Compromisso",
+              start: String(item.start_time).slice(0, 5),
+              end: String(item.end_time).slice(0, 5),
+              location: item.location ?? "Sem local",
+              notes: item.notes ?? "Sem observações."
+            }));
+          } else {
+            state.source = "local";
+            state.events = seedEvents;
+          }
+        } else {
+          state.source = "local";
+          state.events = seedEvents;
+        }
+
+        render();
+        setLoading(false);
+        setSuccess(`Compromissos de ${TARGET_DATE_LABEL} prontos para visualização.`);
+        showToast("success", "Agenda carregada", `Exibindo ${state.events.length} compromisso(s) consolidados.`);
+      } catch (error) {
+        state.source = "local";
+        state.events = seedEvents;
+        render();
+        setLoading(false);
+        const message = error?.message ?? "Não foi possível sincronizar a fonte externa.";
+        setError(message);
+        showToast("error", "Erro de sincronização", message);
+      }
+    }
+
+    function exportAgenda() {
+      const payload = {
+        project: "agenda-completa-amanha",
+        date: TARGET_DATE_ISO,
+        source: state.source,
+        events: state.events
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "agenda-2026-06-08.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("success", "Exportação concluída", "Arquivo JSON baixado com a agenda consolidada.");
+    }
+
+    async function copySummary() {
+      const insights = buildInsights(state.events.map(normalizeEvent).sort((a, b) => a.startMinutes - b.startMinutes));
+      const lines = [
+        "Agenda completa de amanhã - 08/06/2026",
+        `Total: ${insights.counts.total}`,
+        `Pessoal: ${insights.counts.personal}`,
+        `Profissional: ${insights.counts.professional}`,
+        `Próximo: ${insights.nextEvent ? `${insights.nextEvent.start} ${insights.nextEvent.title}` : "sem eventos"}`,
+        `Fonte: ${state.source}`
+      ];
+      const text = lines.join("\n");
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const fallback = document.createElement("textarea");
+        fallback.value = text;
+        fallback.setAttribute("readonly", "true");
+        fallback.style.position = "fixed";
+        fallback.style.opacity = "0";
+        document.body.appendChild(fallback);
+        fallback.select();
+        document.execCommand("copy");
+        fallback.remove();
+      }
+      showToast("success", "Resumo copiado", "O resumo consolidado foi copiado para a área de transferência.");
+    }
+
+    function bindUI() {
+      els.chips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const filter = chip.dataset.filter;
+          state.filter = filter;
+          els.chips.forEach((item) => {
+            const active = item === chip;
+            item.classList.toggle("active", active);
+            item.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          render();
+        });
+      });
+
+      els.btnRefresh.addEventListener("click", loadEvents);
+      els.btnExport.addEventListener("click", exportAgenda);
+      els.btnCopy.addEventListener("click", () => {
+        copySummary().catch((error) => {
+          showToast("error", "Não foi possível copiar", error?.message ?? "Falha ao usar a área de transferência.");
+        });
+      });
+    }
+
+    window.addEventListener("resize", () => {
+      resizeCanvas();
+      createParticles();
+    });
+
+    resizeCanvas();
+    createParticles();
+    if (!prefersReducedMotion) {
+      drawParticles();
+    }
+
+    bindUI();
+    loadEvents();
+  </script>
+</body>
+</html>
